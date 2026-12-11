@@ -15,7 +15,8 @@ class Listing:
     """Plain stand-in for the old SQLAlchemy model (attribute access only)."""
 
     def __init__(self, id, name, description, category, work_type,
-                 phone, email, website=None, image_filename=None, date_added=None):
+                 phone, email, website=None, image_filename=None, date_added=None,
+                 poc_name=None, poc_phone=None, poc_email=None, poc_visible=False):
         self.id = id
         self.name = name
         self.description = description
@@ -27,6 +28,11 @@ class Listing:
         # static-relative path, e.g. 'demo_pics/abc.jpg'; None -> default image
         self.image_filename = image_filename
         self.date_added = date_added or datetime.utcnow()
+        # Optional point of contact. Hidden from the public unless poc_visible.
+        self.poc_name = poc_name
+        self.poc_phone = poc_phone
+        self.poc_email = poc_email
+        self.poc_visible = poc_visible
 
     def __repr__(self):
         return f"Listing('{self.name}', '{self.category}', '{self.work_type}')"
@@ -113,6 +119,16 @@ def _seed():
             phone=phone, email=email, website=website, image_filename=img,
             date_added=base + timedelta(minutes=i),
         ))
+
+    # Sample points of contact: one shown publicly, one hidden (admin-only).
+    abc = listings[0]
+    abc.poc_name, abc.poc_phone, abc.poc_email = (
+        'Jordan Reyes', '(123) 456-7800', 'jordan@abccontractors.com')
+    abc.poc_visible = True
+    supply = listings[5]
+    supply.poc_name, supply.poc_phone, supply.poc_email = (
+        'Sam Patel', '(123) 456-7900', 'sam@abcbuildingsupply.com')
+    supply.poc_visible = False
     return listings
 
 

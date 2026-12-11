@@ -1,0 +1,15 @@
+{# Public point-of-contact block. Rendered only when the admin has made it visible. #}
+{% if listing.poc_visible and listing.poc_name %}
+<div class="mt-2 mb-2">
+<strong>Point of Contact:</strong>
+<ul class="mb-0">
+    <li>{{ listing.poc_name }}</li>
+    {% if listing.poc_email %}
+    <li>Email: <a href="mailto:{{ listing.poc_email }}">{{ listing.poc_email }}</a></li>
+    {% endif %}
+    {% if listing.poc_phone %}
+    <li>Phone: {{ listing.poc_phone }}</li>
+    {% endif %}
+</ul>
+</div>
+{% endif %}

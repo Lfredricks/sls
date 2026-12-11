@@ -3,12 +3,6 @@
 <div class="content-section">
     <h3 class="mb-3">{{ legend }}</h3>
 
-    {% with messages = get_flashed_messages(with_categories=true) %}
-        {% for cat, msg in messages %}
-            <div class="alert alert-{{ cat }}">{{ msg }}</div>
-        {% endfor %}
-    {% endwith %}
-
     <form method="POST" action="">
         {{ form.hidden_tag() }}
 
@@ -54,6 +48,35 @@
             {{ form.website.label }} <span class="text-muted small">(optional)</span>
             {{ form.website(class="form-control", placeholder="https://example.com") }}
             {% for e in form.website.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+        </div>
+
+        <hr>
+        <h5 class="mb-1">Point of Contact <span class="text-muted small">(optional)</span></h5>
+        <p class="text-muted small mb-3">A specific person at this business. Hidden from the public unless you tick the box below.</p>
+
+        <div class="form-group">
+            {{ form.poc_name.label }}
+            {{ form.poc_name(class="form-control", placeholder="e.g. Jordan Reyes") }}
+            {% for e in form.poc_name.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+        </div>
+
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                {{ form.poc_phone.label }}
+                {{ form.poc_phone(class="form-control", placeholder="(206) 555-0100") }}
+                {% for e in form.poc_phone.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+            </div>
+            <div class="form-group col-md-6">
+                {{ form.poc_email.label }}
+                {{ form.poc_email(class="form-control", placeholder="name@example.com") }}
+                {% for e in form.poc_email.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+            </div>
+        </div>
+
+        <div class="form-group form-check">
+            {{ form.poc_visible(class="form-check-input") }}
+            {{ form.poc_visible.label(class="form-check-label") }}
+            {% for e in form.poc_visible.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
         </div>
 
         <hr>

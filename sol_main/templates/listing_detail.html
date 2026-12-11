@@ -5,6 +5,10 @@
    ~ "Phone: " ~ listing.phone ~ "\n"
    ~ "Email: " ~ listing.email
    ~ ("\nWebsite: " ~ listing.website if listing.website else "")
+   ~ (("\nPoint of Contact: " ~ listing.poc_name
+       ~ (" — " ~ listing.poc_email if listing.poc_email else "")
+       ~ (" — " ~ listing.poc_phone if listing.poc_phone else ""))
+      if listing.poc_visible and listing.poc_name else "")
    ~ "\nMore info: " ~ request.url %}
 {% set mailto = "mailto:?subject=" ~ ("Contact: " ~ listing.name) | urlencode
    ~ "&body=" ~ share_text | urlencode %}
@@ -31,6 +35,7 @@
             <li>Email: <a href="mailto:{{ listing.email }}">{{ listing.email }}</a></li>
             <li>Phone: {{ listing.phone }}</li>
         </ul>
+        {% include "_poc.html" %}
         <button type="button" class="btn btn-steel" id="share-btn"
                 data-share-title="{{ listing.name }}"
                 data-share-text="{{ share_text }}"

@@ -70,6 +70,18 @@ def listings():
                            category=category)
 
 
+# ── Point of contact helpers ──────────────────────────────────────────────────
+
+def _poc_fields(form):
+    """POC values from the form; blank strings stored as None."""
+    return dict(
+        poc_name=(form.poc_name.data or '').strip() or None,
+        poc_phone=(form.poc_phone.data or '').strip() or None,
+        poc_email=(form.poc_email.data or '').strip() or None,
+        poc_visible=bool(form.poc_visible.data),
+    )
+
+
 # ── Add listing ───────────────────────────────────────────────────────────────
 
 @bp.route('/listings/new', methods=['GET', 'POST'])
@@ -85,6 +97,7 @@ def new_listing():
             phone=form.phone.data,
             email=form.email.data,
             website=form.website.data or None,
+            **_poc_fields(form),
         )
         flash(f'"{listing.name}" added successfully.', 'success')
         return redirect(url_for('admin.listings'))
@@ -110,6 +123,7 @@ def edit_listing(listing_id):
             phone=form.phone.data,
             email=form.email.data,
             website=form.website.data or None,
+            **_poc_fields(form),
         )
         flash(f'"{listing.name}" updated successfully.', 'success')
         return redirect(url_for('admin.listings'))
@@ -118,6 +132,23 @@ def edit_listing(listing_id):
                            title='Edit Listing',
                            legend=f'Edit — {listing.name}',
                            listing=listing)
+
+
+# ── Toggle point-of-contact visibility ────────────────────────────────────────
+
+@bp.route('/listings/<int:listing_id>/poc-toggle', methods=['POST'])
+@login_required
+def toggle_poc(listing_id):
+    listing = data.get(listing_id)
+    if listing is None:
+        abort(404)
+    if not listing.poc_name:
+        flash(f'"{listing.name}" has no point of contact to show.', 'warning')
+    else:
+        data.update(listing_id, poc_visible=not listing.poc_visible)
+        state = 'visible to the public' if listing.poc_visible else 'hidden from the public'
+        flash(f'Point of contact for "{listing.name}" is now {state}.', 'success')
+    return redirect(url_for('admin.listings', category=request.args.get('category') or None))
 
 
 # ── Delete listing ────────────────────────────────────────────────────────────
