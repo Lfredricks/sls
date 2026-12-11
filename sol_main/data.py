@@ -11,12 +11,25 @@ from flask_login import UserMixin
 from werkzeug.security import check_password_hash, generate_password_hash
 
 
+class Contact:
+    """A point of contact at a listing's business. Hidden from the public unless visible."""
+
+    def __init__(self, id, name, phone=None, email=None, visible=False):
+        self.id = id
+        self.name = name
+        self.phone = phone
+        self.email = email
+        self.visible = visible
+
+    def __repr__(self):
+        return f"Contact('{self.name}', visible={self.visible})"
+
+
 class Listing:
     """Plain stand-in for the old SQLAlchemy model (attribute access only)."""
 
     def __init__(self, id, name, description, category, work_type,
-                 phone, email, website=None, image_filename=None, date_added=None,
-                 poc_name=None, poc_phone=None, poc_email=None, poc_visible=False):
+                 phone, email, website=None, image_filename=None, date_added=None):
         self.id = id
         self.name = name
         self.description = description
@@ -28,11 +41,13 @@ class Listing:
         # static-relative path, e.g. 'demo_pics/abc.jpg'; None -> default image
         self.image_filename = image_filename
         self.date_added = date_added or datetime.utcnow()
-        # Optional point of contact. Hidden from the public unless poc_visible.
-        self.poc_name = poc_name
-        self.poc_phone = poc_phone
-        self.poc_email = poc_email
-        self.poc_visible = poc_visible
+        # Points of contact, in the order they were added.
+        self.contacts = []
+
+    @property
+    def visible_contacts(self):
+        """Contacts the public may see."""
+        return [c for c in self.contacts if c.visible]
 
     def __repr__(self):
         return f"Listing('{self.name}', '{self.category}', '{self.work_type}')"
@@ -120,20 +135,27 @@ def _seed():
             date_added=base + timedelta(minutes=i),
         ))
 
-    # Sample points of contact: one shown publicly, one hidden (admin-only).
-    abc = listings[0]
-    abc.poc_name, abc.poc_phone, abc.poc_email = (
-        'Jordan Reyes', '(123) 456-7800', 'jordan@abccontractors.com')
-    abc.poc_visible = True
-    supply = listings[5]
-    supply.poc_name, supply.poc_phone, supply.poc_email = (
-        'Sam Patel', '(123) 456-7900', 'sam@abcbuildingsupply.com')
-    supply.poc_visible = False
     return listings
+
+
+def _seed_contacts(listings):
+    """Sample points of contact: a mix of public and admin-only."""
+    samples = [
+        (0, 'Jordan Reyes', '(123) 456-7800', 'jordan@abccontractors.com', True),
+        (0, 'Alex Kim', '(123) 456-7801', 'alex@abccontractors.com', True),
+        (0, 'Morgan Lee', '(123) 456-7802', None, False),
+        (5, 'Sam Patel', '(123) 456-7900', 'sam@abcbuildingsupply.com', False),
+    ]
+    next_id = 1
+    for idx, name, phone, email, visible in samples:
+        listings[idx].contacts.append(Contact(next_id, name, phone, email, visible))
+        next_id += 1
+    return next_id
 
 
 _LISTINGS = _seed()
 _next_id = len(_LISTINGS) + 1
+_next_contact_id = _seed_contacts(_LISTINGS)
 
 
 # ── Auth ────────────────────────────────────────────────────────────────────
@@ -212,3 +234,43 @@ def delete(listing_id):
     if listing is not None:
         _LISTINGS.remove(listing)
     return listing
+
+
+# ── Points of contact (in-memory; reset on restart) ──────────────────────────
+
+def get_contact(listing_id, contact_id):
+    """The contact, only if it belongs to that listing."""
+    listing = get(listing_id)
+    if listing is None:
+        return None
+    for c in listing.contacts:
+        if c.id == contact_id:
+            return c
+    return None
+
+
+def add_contact(listing_id, **kwargs):
+    global _next_contact_id
+    listing = get(listing_id)
+    if listing is None:
+        return None
+    contact = Contact(id=_next_contact_id, **kwargs)
+    _next_contact_id += 1
+    listing.contacts.append(contact)
+    return contact
+
+
+def update_contact(listing_id, contact_id, **kwargs):
+    contact = get_contact(listing_id, contact_id)
+    if contact is None:
+        return None
+    for key, value in kwargs.items():
+        setattr(contact, key, value)
+    return contact
+
+
+def delete_contact(listing_id, contact_id):
+    contact = get_contact(listing_id, contact_id)
+    if contact is not None:
+        get(listing_id).contacts.remove(contact)
+    return contact

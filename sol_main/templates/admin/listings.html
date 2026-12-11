@@ -47,27 +47,17 @@
         </div>
         <p class="article-content mb-1">{{ listing.description }}</p>
         <small class="text-muted">{{ listing.email }} &middot; {{ listing.phone }}</small>
-        {% if listing.poc_name %}
-        <div class="d-flex align-items-center mt-1">
-            <small class="text-muted mr-2">
-                <strong>Contact:</strong> {{ listing.poc_name }}
-                {% if listing.poc_email %}&middot; {{ listing.poc_email }}{% endif %}
-                {% if listing.poc_phone %}&middot; {{ listing.poc_phone }}{% endif %}
-            </small>
-            {% if listing.poc_visible %}
-            <span class="badge badge-success mr-2">Visible</span>
+        <div class="small mt-1">
+            <strong class="text-muted">Contacts:</strong>
+            {% for contact in listing.contacts %}
+            <span class="text-muted">{{ contact.name }}</span>
+            <span class="badge {% if contact.visible %}badge-success{% else %}badge-secondary{% endif %} mr-1">
+                {% if contact.visible %}Visible{% else %}Hidden{% endif %}</span>
             {% else %}
-            <span class="badge badge-secondary mr-2">Hidden</span>
-            {% endif %}
-            <form method="POST"
-                  action="{{ url_for('admin.toggle_poc', listing_id=listing.id, category=category or None) }}">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <button type="submit" class="btn btn-sm btn-link p-0 small">
-                    {% if listing.poc_visible %}Hide{% else %}Show{% endif %}
-                </button>
-            </form>
+            <span class="text-muted">none</span>
+            {% endfor %}
+            &middot; <a href="{{ url_for('admin.edit_listing', listing_id=listing.id) }}">Manage</a>
         </div>
-        {% endif %}
     </div>
 </article>
 {% else %}

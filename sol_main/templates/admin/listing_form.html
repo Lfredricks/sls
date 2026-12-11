@@ -51,39 +51,61 @@
         </div>
 
         <hr>
-        <h5 class="mb-1">Point of Contact <span class="text-muted small">(optional)</span></h5>
-        <p class="text-muted small mb-3">A specific person at this business. Hidden from the public unless you tick the box below.</p>
-
-        <div class="form-group">
-            {{ form.poc_name.label }}
-            {{ form.poc_name(class="form-control", placeholder="e.g. Jordan Reyes") }}
-            {% for e in form.poc_name.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
-        </div>
-
-        <div class="form-row">
-            <div class="form-group col-md-6">
-                {{ form.poc_phone.label }}
-                {{ form.poc_phone(class="form-control", placeholder="(206) 555-0100") }}
-                {% for e in form.poc_phone.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
-            </div>
-            <div class="form-group col-md-6">
-                {{ form.poc_email.label }}
-                {{ form.poc_email(class="form-control", placeholder="name@example.com") }}
-                {% for e in form.poc_email.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
-            </div>
-        </div>
-
-        <div class="form-group form-check">
-            {{ form.poc_visible(class="form-check-input") }}
-            {{ form.poc_visible.label(class="form-check-label") }}
-            {% for e in form.poc_visible.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
-        </div>
-
-        <hr>
         <div class="d-flex justify-content-between">
             <a href="{{ url_for('admin.listings') }}" class="btn btn-outline-secondary">Cancel</a>
             {{ form.submit(class="btn btn-steel") }}
         </div>
     </form>
+</div>
+
+{# Kept outside the listing form: these rows hold their own POST forms. #}
+<div class="content-section">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h5 class="mb-0">Points of Contact</h5>
+        {% if listing %}
+        <a href="{{ url_for('admin.new_contact', listing_id=listing.id) }}" class="btn btn-steel btn-sm">+ Add Contact</a>
+        {% endif %}
+    </div>
+    {% if not listing %}
+    <p class="text-muted small mb-0">Save the listing first, then you can add points of contact.</p>
+    {% elif not listing.contacts %}
+    <p class="text-muted small mb-0">No points of contact yet.</p>
+    {% else %}
+    <p class="text-muted small">Only contacts marked <strong>Visible</strong> appear on the public site.</p>
+    <ul class="list-group">
+        {% for contact in listing.contacts %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+            <div>
+                <strong>{{ contact.name }}</strong>
+                {% if contact.visible %}
+                <span class="badge badge-success ml-1">Visible</span>
+                {% else %}
+                <span class="badge badge-secondary ml-1">Hidden</span>
+                {% endif %}
+                <div class="small text-muted">
+                    {{ contact.email or '' }}{% if contact.email and contact.phone %} &middot; {% endif %}{{ contact.phone or '' }}
+                </div>
+            </div>
+            <div class="d-flex align-items-center">
+                <form method="POST" class="mr-2"
+                      action="{{ url_for('admin.toggle_contact', listing_id=listing.id, contact_id=contact.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-sm btn-outline-secondary">
+                        {% if contact.visible %}Hide{% else %}Show{% endif %}
+                    </button>
+                </form>
+                <a href="{{ url_for('admin.edit_contact', listing_id=listing.id, contact_id=contact.id) }}"
+                   class="btn btn-sm btn-outline-secondary mr-2">Edit</a>
+                <form method="POST"
+                      action="{{ url_for('admin.delete_contact', listing_id=listing.id, contact_id=contact.id) }}"
+                      onsubmit='return confirm({{ ("Remove " ~ contact.name ~ " as a point of contact?")|tojson }})'>
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                </form>
+            </div>
+        </li>
+        {% endfor %}
+    </ul>
+    {% endif %}
 </div>
 {% endblock %}

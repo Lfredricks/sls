@@ -5,7 +5,7 @@ from flask_login import login_user, logout_user, login_required
 
 import data
 from blueprints.admin import bp
-from blueprints.admin.forms import LoginForm, ListingForm
+from blueprints.admin.forms import ContactForm, ListingForm, LoginForm
 
 
 # ── Auth ──────────────────────────────────────────────────────────────────────
@@ -70,18 +70,6 @@ def listings():
                            category=category)
 
 
-# ── Point of contact helpers ──────────────────────────────────────────────────
-
-def _poc_fields(form):
-    """POC values from the form; blank strings stored as None."""
-    return dict(
-        poc_name=(form.poc_name.data or '').strip() or None,
-        poc_phone=(form.poc_phone.data or '').strip() or None,
-        poc_email=(form.poc_email.data or '').strip() or None,
-        poc_visible=bool(form.poc_visible.data),
-    )
-
-
 # ── Add listing ───────────────────────────────────────────────────────────────
 
 @bp.route('/listings/new', methods=['GET', 'POST'])
@@ -97,10 +85,9 @@ def new_listing():
             phone=form.phone.data,
             email=form.email.data,
             website=form.website.data or None,
-            **_poc_fields(form),
         )
-        flash(f'"{listing.name}" added successfully.', 'success')
-        return redirect(url_for('admin.listings'))
+        flash(f'"{listing.name}" added. You can add points of contact below.', 'success')
+        return redirect(url_for('admin.edit_listing', listing_id=listing.id))
     return render_template('admin/listing_form.html', form=form, title='Add Listing', legend='Add Listing')
 
 
@@ -123,7 +110,6 @@ def edit_listing(listing_id):
             phone=form.phone.data,
             email=form.email.data,
             website=form.website.data or None,
-            **_poc_fields(form),
         )
         flash(f'"{listing.name}" updated successfully.', 'success')
         return redirect(url_for('admin.listings'))
@@ -132,23 +118,6 @@ def edit_listing(listing_id):
                            title='Edit Listing',
                            legend=f'Edit — {listing.name}',
                            listing=listing)
-
-
-# ── Toggle point-of-contact visibility ────────────────────────────────────────
-
-@bp.route('/listings/<int:listing_id>/poc-toggle', methods=['POST'])
-@login_required
-def toggle_poc(listing_id):
-    listing = data.get(listing_id)
-    if listing is None:
-        abort(404)
-    if not listing.poc_name:
-        flash(f'"{listing.name}" has no point of contact to show.', 'warning')
-    else:
-        data.update(listing_id, poc_visible=not listing.poc_visible)
-        state = 'visible to the public' if listing.poc_visible else 'hidden from the public'
-        flash(f'Point of contact for "{listing.name}" is now {state}.', 'success')
-    return redirect(url_for('admin.listings', category=request.args.get('category') or None))
 
 
 # ── Delete listing ────────────────────────────────────────────────────────────
@@ -161,3 +130,76 @@ def delete_listing(listing_id):
         abort(404)
     flash(f'"{listing.name}" deleted.', 'success')
     return redirect(url_for('admin.listings'))
+
+
+# ── Points of contact ─────────────────────────────────────────────────────────
+
+def _contact_fields(form):
+    """Contact values from the form; blank strings stored as None."""
+    return dict(
+        name=form.name.data.strip(),
+        phone=(form.phone.data or '').strip() or None,
+        email=(form.email.data or '').strip() or None,
+        visible=bool(form.visible.data),
+    )
+
+
+def _listing_or_404(listing_id):
+    listing = data.get(listing_id)
+    if listing is None:
+        abort(404)
+    return listing
+
+
+def _contact_or_404(listing_id, contact_id):
+    contact = data.get_contact(listing_id, contact_id)
+    if contact is None:
+        abort(404)
+    return contact
+
+
+@bp.route('/listings/<int:listing_id>/contacts/new', methods=['GET', 'POST'])
+@login_required
+def new_contact(listing_id):
+    listing = _listing_or_404(listing_id)
+    form = ContactForm()
+    if form.validate_on_submit():
+        contact = data.add_contact(listing_id, **_contact_fields(form))
+        flash(f'Added {contact.name} as a point of contact for "{listing.name}".', 'success')
+        return redirect(url_for('admin.edit_listing', listing_id=listing_id))
+    return render_template('admin/contact_form.html', form=form, listing=listing,
+                           title='Add Point of Contact', legend=f'Add Point of Contact — {listing.name}')
+
+
+@bp.route('/listings/<int:listing_id>/contacts/<int:contact_id>/edit', methods=['GET', 'POST'])
+@login_required
+def edit_contact(listing_id, contact_id):
+    listing = _listing_or_404(listing_id)
+    contact = _contact_or_404(listing_id, contact_id)
+    form = ContactForm(obj=contact)
+    if form.validate_on_submit():
+        data.update_contact(listing_id, contact_id, **_contact_fields(form))
+        flash(f'Updated {contact.name}.', 'success')
+        return redirect(url_for('admin.edit_listing', listing_id=listing_id))
+    return render_template('admin/contact_form.html', form=form, listing=listing,
+                           title='Edit Point of Contact', legend=f'Edit Point of Contact — {listing.name}')
+
+
+@bp.route('/listings/<int:listing_id>/contacts/<int:contact_id>/toggle', methods=['POST'])
+@login_required
+def toggle_contact(listing_id, contact_id):
+    contact = _contact_or_404(listing_id, contact_id)
+    data.update_contact(listing_id, contact_id, visible=not contact.visible)
+    state = 'visible to the public' if contact.visible else 'hidden from the public'
+    flash(f'{contact.name} is now {state}.', 'success')
+    return redirect(url_for('admin.edit_listing', listing_id=listing_id))
+
+
+@bp.route('/listings/<int:listing_id>/contacts/<int:contact_id>/delete', methods=['POST'])
+@login_required
+def delete_contact(listing_id, contact_id):
+    contact = data.delete_contact(listing_id, contact_id)
+    if contact is None:
+        abort(404)
+    flash(f'Removed {contact.name}.', 'success')
+    return redirect(url_for('admin.edit_listing', listing_id=listing_id))

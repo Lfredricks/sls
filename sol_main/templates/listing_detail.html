@@ -1,14 +1,18 @@
 {% extends "layout.html" %}
 {% block content %}
 
+{# Share text includes only contacts that are visible to the public. #}
+{% set ns = namespace(contacts="") %}
+{% for c in listing.visible_contacts %}
+    {% set ns.contacts = ns.contacts ~ "\nContact: " ~ c.name
+       ~ (" — " ~ c.email if c.email else "")
+       ~ (" — " ~ c.phone if c.phone else "") %}
+{% endfor %}
 {% set share_text = listing.name ~ " — " ~ listing.work_type ~ "\n"
    ~ "Phone: " ~ listing.phone ~ "\n"
    ~ "Email: " ~ listing.email
    ~ ("\nWebsite: " ~ listing.website if listing.website else "")
-   ~ (("\nPoint of Contact: " ~ listing.poc_name
-       ~ (" — " ~ listing.poc_email if listing.poc_email else "")
-       ~ (" — " ~ listing.poc_phone if listing.poc_phone else ""))
-      if listing.poc_visible and listing.poc_name else "")
+   ~ ns.contacts
    ~ "\nMore info: " ~ request.url %}
 {% set mailto = "mailto:?subject=" ~ ("Contact: " ~ listing.name) | urlencode
    ~ "&body=" ~ share_text | urlencode %}

@@ -21,26 +21,21 @@ class ListingForm(FlaskForm):
     phone = StringField('Phone', validators=[DataRequired(), Length(max=20)])
     email = StringField('Email', validators=[DataRequired(), Length(max=120)])
     website = StringField('Website', validators=[Optional(), URL(), Length(max=200)])
-
-    # Optional point of contact
-    poc_name = StringField('Contact Name', validators=[Optional(), Length(max=100)])
-    poc_phone = StringField('Contact Phone', validators=[Optional(), Length(max=20)])
-    poc_email = StringField('Contact Email', validators=[Optional(), Length(max=120)])
-    poc_visible = BooleanField('Show point of contact to the public')
-
     submit = SubmitField('Save')
+
+
+class ContactForm(FlaskForm):
+    """One point of contact at a listing's business."""
+    name = StringField('Name', validators=[DataRequired(), Length(max=100)])
+    phone = StringField('Phone', validators=[Optional(), Length(max=20)])
+    email = StringField('Email', validators=[Optional(), Length(max=120)])
+    visible = BooleanField('Show this contact to the public')
+    submit = SubmitField('Save Contact')
 
     def validate(self, extra_validators=None):
         if not super().validate(extra_validators):
             return False
-        name = (self.poc_name.data or '').strip()
-        phone = (self.poc_phone.data or '').strip()
-        email = (self.poc_email.data or '').strip()
-        ok = True
-        if (phone or email) and not name:
-            self.poc_name.errors.append('A contact name is required when a contact phone or email is given.')
-            ok = False
-        if self.poc_visible.data and not (name or phone or email):
-            self.poc_visible.errors.append('Add point of contact details before making them visible.')
-            ok = False
-        return ok
+        if not (self.phone.data or '').strip() and not (self.email.data or '').strip():
+            self.phone.errors.append('Give a phone number or an email address.')
+            return False
+        return True
