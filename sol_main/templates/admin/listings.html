@@ -17,15 +17,6 @@
     </div>
 </div>
 
-{% with messages = get_flashed_messages(with_categories=true) %}
-    {% for cat, msg in messages %}
-        <div class="alert alert-{{ cat }} alert-dismissible fade show" role="alert">
-            {{ msg }}
-            <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
-        </div>
-    {% endfor %}
-{% endwith %}
-
 {% for listing in listings %}
 <article class="media content-section">
     {% if listing.image_filename %}
@@ -56,6 +47,17 @@
         </div>
         <p class="article-content mb-1">{{ listing.description }}</p>
         <small class="text-muted">{{ listing.email }} &middot; {{ listing.phone }}</small>
+        <div class="small mt-1">
+            <strong class="text-muted">Contacts:</strong>
+            {% for contact in listing.contacts %}
+            <span class="text-muted">{{ contact.name }}</span>
+            <span class="badge {% if contact.visible %}badge-success{% else %}badge-secondary{% endif %} mr-1">
+                {% if contact.visible %}Visible{% else %}Hidden{% endif %}</span>
+            {% else %}
+            <span class="text-muted">none</span>
+            {% endfor %}
+            &middot; <a href="{{ url_for('admin.edit_listing', listing_id=listing.id) }}">Manage</a>
+        </div>
     </div>
 </article>
 {% else %}

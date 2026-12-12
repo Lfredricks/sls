@@ -1,0 +1,40 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="content-section">
+    <h3 class="mb-3">{{ legend }}</h3>
+
+    <form method="POST" action="">
+        {{ form.hidden_tag() }}
+
+        <div class="form-group">
+            {{ form.name.label }}
+            {{ form.name(class="form-control", placeholder="e.g. Jordan Reyes") }}
+            {% for e in form.name.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+        </div>
+
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                {{ form.phone.label }}
+                {{ form.phone(class="form-control", placeholder="(206) 555-0100") }}
+                {% for e in form.phone.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+            </div>
+            <div class="form-group col-md-6">
+                {{ form.email.label }}
+                {{ form.email(class="form-control", placeholder="name@example.com") }}
+                {% for e in form.email.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+            </div>
+        </div>
+
+        <div class="form-group form-check">
+            {{ form.visible(class="form-check-input") }}
+            {{ form.visible.label(class="form-check-label") }}
+        </div>
+
+        <hr>
+        <div class="d-flex justify-content-between">
+            <a href="{{ url_for('admin.edit_listing', listing_id=listing.id) }}" class="btn btn-outline-secondary">Cancel</a>
+            {{ form.submit(class="btn btn-steel") }}
+        </div>
+    </form>
+</div>
+{% endblock %}

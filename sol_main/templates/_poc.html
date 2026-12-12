@@ -1,0 +1,16 @@
+{# Public points of contact. Only contacts the admin has made visible are shown. #}
+{% set contacts = listing.visible_contacts %}
+{% if contacts %}
+<div class="mt-2 mb-2">
+<strong>{% if contacts|length == 1 %}Point of Contact:{% else %}Points of Contact:{% endif %}</strong>
+<ul class="mb-0">
+    {% for contact in contacts %}
+    <li>
+        {{ contact.name }}
+        {% if contact.email %}&middot; <a href="mailto:{{ contact.email }}">{{ contact.email }}</a>{% endif %}
+        {% if contact.phone %}&middot; {{ contact.phone }}{% endif %}
+    </li>
+    {% endfor %}
+</ul>
+</div>
+{% endif %}

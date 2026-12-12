@@ -1,10 +1,22 @@
 """
-Run once to seed the database with initial listings and admin user.
+Seed the database with initial listings, sample points of contact and the admin user.
 Usage:  python seed.py
+
+Safe to re-run: db.create_all() adds any missing tables (e.g. `contact`) to an
+existing database without touching existing ones, and each seeding step is
+skipped if its data already exists.
+
+Sample photos live in static/seed_pics/ and go through the same pipeline as an
+admin upload (_save_image: resized, saved under a random name in UPLOAD_FOLDER),
+so they can be replaced or deleted like any other listing photo.
 """
+import os
+
 from app import create_app
+from blueprints.admin.routes import _save_image
+from config import Config
 from extensions import db
-from models import Listing, AdminUser
+from models import AdminUser, Contact, Listing
 
 CONTRACTORS = [
     {
@@ -82,9 +94,32 @@ VENDORS = [
     },
 ]
 
+# Sample points of contact, attached by listing name (only to the sample listings).
+CONTACTS = [
+    ('ABC Contractors', 'Jordan Reyes', '(123) 456-7800', 'jordan@abccontractors.com', True),
+    ('ABC Contractors', 'Alex Kim', '(123) 456-7801', 'alex@abccontractors.com', True),
+    ('ABC Contractors', 'Morgan Lee', '(123) 456-7802', None, False),
+    ('ABC Building Supply', 'Sam Patel', '(123) 456-7900', 'sam@abcbuildingsupply.com', False),
+]
 
-def seed():
-    app = create_app()
+# Sample photos, by listing name. Only given to sample listings that have no photo.
+SEED_PICS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static', 'seed_pics')
+IMAGES = {
+    'ABC Contractors': 'abc_contractors.jpg',
+    'Pacific Plumbing Co.': 'pacific_plumbing.jpg',
+    'Summit Electrical': 'summit_electrical.jpg',
+    'Cascade Roofing': 'cascade_roofing.jpg',
+    'Northwest Landscaping': 'nw_landscaping.jpg',
+    'ABC Building Supply': 'abc_supply.jpg',
+    'Pacific Pipe & Fittings': 'pacific_pipe.jpg',
+    'Summit Electrical Supply': 'summit_supply.jpg',
+    'Cascade Roofing Materials': 'cascade_materials.jpg',
+    'Northwest Garden & Landscape': 'nw_garden.jpg',
+}
+
+
+def seed(config_class=Config):
+    app = create_app(config_class)
     with app.app_context():
         db.create_all()
 
@@ -96,6 +131,29 @@ def seed():
             print("Seeded listings.")
         else:
             print("Listings already exist — skipping.")
+
+        db.session.flush()  # so newly added listings can be found by name below
+
+        added = 0
+        for listing_name, filename in IMAGES.items():
+            listing = Listing.query.filter_by(name=listing_name, image_filename=None).first()
+            if listing is not None:
+                listing.image_filename = _save_image(os.path.join(SEED_PICS_DIR, filename))
+                added += 1
+        print(f"Added sample photos to {added} listings." if added
+              else "Sample listings already have photos — skipping.")
+
+        if Contact.query.first() is None:
+            added = 0
+            for listing_name, name, phone, email, visible in CONTACTS:
+                listing = Listing.query.filter_by(name=listing_name).first()
+                if listing is not None:
+                    db.session.add(Contact(listing=listing, name=name, phone=phone,
+                                           email=email, visible=visible))
+                    added += 1
+            print(f"Seeded {added} sample points of contact.")
+        else:
+            print("Points of contact already exist — skipping.")
 
         if AdminUser.query.first() is None:
             admin = AdminUser(username='admin')

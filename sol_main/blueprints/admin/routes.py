@@ -2,14 +2,14 @@ import os
 import uuid
 from urllib.parse import urljoin, urlparse
 
-from flask import render_template, redirect, url_for, flash, request, current_app
+from flask import render_template, redirect, url_for, flash, request, current_app, abort
 from flask_login import login_user, logout_user, login_required, current_user
 from PIL import Image
 
 from blueprints.admin import bp
-from blueprints.admin.forms import LoginForm, ListingForm
+from blueprints.admin.forms import ContactForm, ListingForm, LoginForm
 from extensions import db
-from models import AdminUser, Listing
+from models import AdminUser, Contact, Listing
 
 
 # ── Auth ──────────────────────────────────────────────────────────────────────
@@ -98,8 +98,8 @@ def new_listing():
             listing.image_filename = _save_image(form.image.data)
         db.session.add(listing)
         db.session.commit()
-        flash(f'"{listing.name}" added successfully.', 'success')
-        return redirect(url_for('admin.listings'))
+        flash(f'"{listing.name}" added successfully. You can now add points of contact below.', 'success')
+        return redirect(url_for('admin.edit_listing', listing_id=listing.id))
     return render_template('admin/listing_form.html', form=form, title='Add Listing', legend='Add Listing')
 
 
@@ -144,6 +144,79 @@ def delete_listing(listing_id):
     db.session.commit()
     flash(f'"{listing.name}" deleted.', 'success')
     return redirect(url_for('admin.listings'))
+
+
+# ── Points of contact ─────────────────────────────────────────────────────────
+
+def _contact_fields(form):
+    """Contact values from the form; blank strings stored as None."""
+    return dict(
+        name=form.name.data.strip(),
+        phone=(form.phone.data or '').strip() or None,
+        email=(form.email.data or '').strip() or None,
+        visible=bool(form.visible.data),
+    )
+
+
+def _contact_or_404(listing_id, contact_id):
+    """The contact, only if it belongs to that listing."""
+    contact = Contact.query.filter_by(id=contact_id, listing_id=listing_id).first()
+    if contact is None:
+        abort(404)
+    return contact
+
+
+@bp.route('/listings/<int:listing_id>/contacts/new', methods=['GET', 'POST'])
+@login_required
+def new_contact(listing_id):
+    listing = Listing.query.get_or_404(listing_id)
+    form = ContactForm()
+    if form.validate_on_submit():
+        contact = Contact(listing=listing, **_contact_fields(form))
+        db.session.add(contact)
+        db.session.commit()
+        flash(f'Added {contact.name} as a point of contact for "{listing.name}".', 'success')
+        return redirect(url_for('admin.edit_listing', listing_id=listing_id))
+    return render_template('admin/contact_form.html', form=form, listing=listing,
+                           title='Add Point of Contact', legend=f'Add Point of Contact — {listing.name}')
+
+
+@bp.route('/listings/<int:listing_id>/contacts/<int:contact_id>/edit', methods=['GET', 'POST'])
+@login_required
+def edit_contact(listing_id, contact_id):
+    contact = _contact_or_404(listing_id, contact_id)
+    form = ContactForm(obj=contact)
+    if form.validate_on_submit():
+        for key, value in _contact_fields(form).items():
+            setattr(contact, key, value)
+        db.session.commit()
+        flash(f'Updated {contact.name}.', 'success')
+        return redirect(url_for('admin.edit_listing', listing_id=listing_id))
+    return render_template('admin/contact_form.html', form=form, listing=contact.listing,
+                           title='Edit Point of Contact',
+                           legend=f'Edit Point of Contact — {contact.listing.name}')
+
+
+@bp.route('/listings/<int:listing_id>/contacts/<int:contact_id>/toggle', methods=['POST'])
+@login_required
+def toggle_contact(listing_id, contact_id):
+    contact = _contact_or_404(listing_id, contact_id)
+    contact.visible = not contact.visible
+    db.session.commit()
+    state = 'visible to the public' if contact.visible else 'hidden from the public'
+    flash(f'{contact.name} is now {state}.', 'success')
+    return redirect(url_for('admin.edit_listing', listing_id=listing_id))
+
+
+@bp.route('/listings/<int:listing_id>/contacts/<int:contact_id>/delete', methods=['POST'])
+@login_required
+def delete_contact(listing_id, contact_id):
+    contact = _contact_or_404(listing_id, contact_id)
+    name = contact.name
+    db.session.delete(contact)
+    db.session.commit()
+    flash(f'Removed {name}.', 'success')
+    return redirect(url_for('admin.edit_listing', listing_id=listing_id))
 
 
 # ── Image helpers ─────────────────────────────────────────────────────────────

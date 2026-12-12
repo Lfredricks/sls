@@ -16,8 +16,30 @@ class Listing(db.Model):
     image_filename = db.Column(db.String(200), nullable=True)
     date_added = db.Column(db.DateTime, default=datetime.utcnow)
 
+    # Points of contact, oldest first. Deleting a listing deletes its contacts.
+    contacts = db.relationship('Contact', backref='listing', lazy=True,
+                               order_by='Contact.id', cascade='all, delete-orphan')
+
+    @property
+    def visible_contacts(self):
+        """Contacts the public may see."""
+        return [c for c in self.contacts if c.visible]
+
     def __repr__(self):
         return f"Listing('{self.name}', '{self.category}', '{self.work_type}')"
+
+
+class Contact(db.Model):
+    """A point of contact at a listing's business. Hidden from the public unless visible."""
+    id = db.Column(db.Integer, primary_key=True)
+    listing_id = db.Column(db.Integer, db.ForeignKey('listing.id'), nullable=False, index=True)
+    name = db.Column(db.String(100), nullable=False)
+    phone = db.Column(db.String(20), nullable=True)
+    email = db.Column(db.String(120), nullable=True)
+    visible = db.Column(db.Boolean, nullable=False, default=False)
+
+    def __repr__(self):
+        return f"Contact('{self.name}', visible={self.visible})"
 
 
 class AdminUser(db.Model, UserMixin):

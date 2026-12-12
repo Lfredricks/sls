@@ -1,6 +1,7 @@
 from flask_wtf import FlaskForm
 from flask_wtf.file import FileField, FileAllowed
-from wtforms import StringField, PasswordField, TextAreaField, SelectField, SubmitField
+from wtforms import (BooleanField, PasswordField, SelectField, StringField,
+                     SubmitField, TextAreaField)
 from wtforms.validators import DataRequired, Length, Optional, URL
 
 
@@ -25,3 +26,20 @@ class ListingForm(FlaskForm):
         FileAllowed(['jpg', 'jpeg', 'png', 'gif'], 'Images only')
     ])
     submit = SubmitField('Save')
+
+
+class ContactForm(FlaskForm):
+    """One point of contact at a listing's business."""
+    name = StringField('Name', validators=[DataRequired(), Length(max=100)])
+    phone = StringField('Phone', validators=[Optional(), Length(max=20)])
+    email = StringField('Email', validators=[Optional(), Length(max=120)])
+    visible = BooleanField('Show this contact to the public')
+    submit = SubmitField('Save Contact')
+
+    def validate(self, extra_validators=None):
+        if not super().validate(extra_validators):
+            return False
+        if not (self.phone.data or '').strip() and not (self.email.data or '').strip():
+            self.phone.errors.append('Give a phone number or an email address.')
+            return False
+        return True
