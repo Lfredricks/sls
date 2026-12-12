@@ -6,4 +6,72 @@
         <p class="text-center">Here you can find all of our approved contractors and vendors.</p>
     </div>
 </div>
+
+<div class="tab-wrapper">
+    <div class="tab-body">
+        <h4 class="text-center mb-3">Find a Contractor or Vendor</h4>
+        {# Submits to /search, which redirects to the chosen directory's results page. #}
+        <form method="GET" action="{{ url_for('main.search') }}" id="home-search" class="mb-0">
+            <div class="btn-group btn-group-toggle d-flex mb-2" role="group" aria-label="Search in">
+                <label class="btn btn-outline-secondary w-100 active">
+                    <input type="radio" name="category" value="contractor" autocomplete="off" checked> Contractors
+                </label>
+                <label class="btn btn-outline-secondary w-100">
+                    <input type="radio" name="category" value="vendor" autocomplete="off"> Vendors
+                </label>
+            </div>
+            <div class="form-row">
+                <div class="col-md-6 mb-2">
+                    <input type="text" name="q" class="form-control" aria-label="Keyword"
+                           placeholder="Name, trade or keyword…">
+                </div>
+                <div class="col-md-4 mb-2">
+                    <select name="work_type" class="form-control" aria-label="Work type">
+                        <option value="">All types</option>
+                        {% for category, label, types in [
+                            ('contractor', 'Contractors', contractor_work_types),
+                            ('vendor', 'Vendors', vendor_work_types)] if types %}
+                        <optgroup label="{{ label }}" data-category="{{ category }}">
+                            {% for wt in types %}
+                            <option value="{{ wt }}">{{ wt }}</option>
+                            {% endfor %}
+                        </optgroup>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2 mb-2">
+                    <button class="btn btn-steel btn-block" type="submit">Search</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Convenience only: show the chosen category's work types and highlight the
+    // chosen button. Without JS the form still works; /search drops a work type
+    // that doesn't belong to the chosen category.
+    (function () {
+        var form = document.getElementById('home-search');
+        var select = form.elements['work_type'];
+        var radios = form.querySelectorAll('input[name="category"]');
+
+        function sync() {
+            var category = form.querySelector('input[name="category"]:checked').value;
+            radios.forEach(function (r) { r.parentElement.classList.toggle('active', r.checked); });
+            select.querySelectorAll('optgroup').forEach(function (group) {
+                var match = group.dataset.category === category;
+                group.hidden = !match;
+                group.disabled = !match;
+            });
+            var chosen = select.options[select.selectedIndex];
+            if (chosen && chosen.parentElement.disabled) { select.value = ''; }
+        }
+
+        radios.forEach(function (r) { r.addEventListener('change', sync); });
+        sync();
+    })();
+</script>
 {% endblock %}

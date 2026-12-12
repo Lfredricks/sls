@@ -55,3 +55,13 @@ class AdminUser(db.Model, UserMixin):
 
     def __repr__(self):
         return f"AdminUser('{self.username}')"
+
+
+def distinct_work_types(category):
+    """Sorted, de-duplicated work types used by listings in one category."""
+    rows = (db.session.query(Listing.work_type)
+            .filter_by(category=category)
+            .distinct()
+            .order_by(Listing.work_type)
+            .all())
+    return [row[0] for row in rows]

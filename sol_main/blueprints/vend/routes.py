@@ -2,8 +2,7 @@ from flask import render_template, request
 from sqlalchemy import or_
 
 from blueprints.vend import bp
-from extensions import db
-from models import Listing
+from models import Listing, distinct_work_types
 
 
 @bp.route('/vendors/<int:listing_id>')
@@ -33,12 +32,7 @@ def vendors():
 
     listings = query.order_by(Listing.date_added.desc()).all()
 
-    work_types = [row[0] for row in
-                  db.session.query(Listing.work_type)
-                  .filter_by(category='vendor')
-                  .distinct()
-                  .order_by(Listing.work_type)
-                  .all()]
+    work_types = distinct_work_types('vendor')
 
     return render_template('vend/vendors.html',
                            listings=listings,
