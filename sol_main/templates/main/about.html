@@ -2,14 +2,6 @@
 {% block content_col %}col-md-12{% endblock %}
 {% block content %}
 <div class="tab-wrapper">
-    <div class="tab-wrapper">
-    <div class="tab-body">
-        <h2 class="text-center">User Guide</h2>
-        <p class="text-center">Use the <a href="{{ url_for('cont.contractors') }}">Contractors</a> and <a href="{{ url_for('vend.vendors') }}">Vendors</a> tabs in the header to browse every listing. Type a name, trade, or keyword into the search bar, or pick a work type from the dropdown, to narrow the results. Click any listing to see its full details and contact information.</p>
-        <p class="text-center">To add, edit, or remove listings, click the <a href="{{ url_for('admin.login') }}">Admin Login</a> button in the top right corner and sign in with username <strong>admin</strong> and password <strong>changeme</strong>. From the dashboard you can manage all listings. Note that this is a demo, so any changes reset when the server restarts.</p>
-        <p class="text-center">Each listing can also have one or more points of contact, the specific people to reach at that business. To manage them, click <strong>Edit</strong> on a listing and scroll to the <strong>Points of Contact</strong> section, where you can add a contact with their name, phone number and email, and edit or delete existing ones. Contacts are hidden from the public, and seen only by admins, unless you tick <strong>Show this contact to the public</strong> when adding or editing them. You can also click <strong>Show</strong> or <strong>Hide</strong> next to any contact to change this at any time.</p>
-    </div>
-</div>
     <div class="tab-body">
         <h2 class="text-center">The Company Behind The Software</h2>
         <p class="text-center">Hello, My name is Lucas Fredricks, I am a current computer science student at San Diego State University and the founder of Solomon Logistical Solutions. We are a software company focused on providing personalized software to small and medium construction companies. As the son of two parents that work in the construction industry I am quite familiar with the industry and its faults, especially when it comes to how archaic their information management systems are. Our current product is a web app that is used for storing, tracking and displaying vendors and subcontractors so that field and office workers alike have easy access to the information they need most frequently.</p>
@@ -29,8 +21,16 @@
 </div>
 <div class="tab-wrapper">
     <div class="tab-body">
+        <h2 class="text-center">Improvements</h2>
+        <p class="text-center">Based on the feedback I received on the phase 1 version of this website, I made finding vendors and contractors easier. You can now search straight from the home page: choose Contractors or Vendors, type a keyword, pick a work type if you want to narrow it down, and you are taken right to the results, without having to open the directory pages first.</p>
+        <p class="text-center">I also made the work type filters update themselves. Every time an administrator adds a contractor or vendor with a new type of work, that type automatically appears as an option in the filters, both on the home page and on the Contractors and Vendors pages, so you can filter by it right away without any changes to the code.</p>
+    </div>
+</div>
+<div class="tab-wrapper">
+    <div class="tab-body">
         <h2 class="text-center">This Products Future</h2>
-        <p class="text-center">As mentioned, this software aims to solve a problem I came across in my real life. Over the course of the past few months, I have been in contact with the owners of the construction company my mother works for. After explaining the product and showing them the demo you are about to see, they expressed interest in purchasing the software and I have been working with them since.</p>
+        <p class="text-center">As mentioned, this software aims to solve a problem I came across in my real life. Over the course of the past few months, I have been in contact with the owners of the construction company my mother works for. After explaining the product and showing them a demo, they expressed interest in purchasing the software and I have been working with them since.</p>
+        <p class="text-center">Over the course of this class, I have continued to improve the software, including the easier searching and self-updating filters described above. Seeing these improvements, the company has gone from simply being interested to committing to purchase the software once it is complete.</p>
     </div>
 </div>
 <div class="tab-wrapper">
@@ -39,35 +39,6 @@
         <p class="text-center">This website was originally written in Python using Flask as a way for me to familiarize myself with Python web development. Regarding the use of AI in the development of this product, AI was used in brainstorming, debugging and to generate dummy data to display for the demo. Database development was done using SQLite through Flask-SQLAlchemy.</p>
         <p class="text-center">The full source code is available to view on GitHub: <a href="https://github.com/Lfredricks/SLS/tree/main" target="_blank" rel="noopener">github.com/Lfredricks/SLS</a></p>
         <p class="text-center">*Please note that the linked repository does not reflect the proper commit history as I had to clone and create a new one in order to keep it separated from the production product.</p>
-    </div>
-</div>
-<div class="tab-wrapper">
-    <div class="tab-body">
-        <h2 class="text-center">Guide to Self Hosting</h2>
-        <p class="text-center">Follow these steps to run the full version of this project, with its SQLite database, on your own computer. You will need <a href="https://www.python.org/downloads/" target="_blank" rel="noopener">Python 3.10 or newer</a> and <a href="https://git-scm.com/downloads" target="_blank" rel="noopener">Git</a> installed.</p>
-        <ol>
-            <li class="mb-2">Clone the main branch of the repository and move into it:
-                <pre class="mb-0 mt-1"><code>git clone --branch main https://github.com/Lfredricks/SLS.git
-cd SLS</code></pre>
-            </li>
-            <li class="mb-2">Create a virtual environment and activate it:
-                <pre class="mb-0 mt-1"><code>python -m venv venv
-venv\Scripts\activate        (Windows)
-source venv/bin/activate     (macOS / Linux)</code></pre>
-            </li>
-            <li class="mb-2">Install the dependencies:
-                <pre class="mb-0 mt-1"><code>pip install -r requirements.txt</code></pre>
-            </li>
-            <li class="mb-2">Move into the app folder and create the database. This builds the SQLite file at <code>sol_main/instance/solomon.db</code> and fills it with sample listings and the admin account:
-                <pre class="mb-0 mt-1"><code>cd sol_main
-python seed.py</code></pre>
-            </li>
-            <li class="mb-2">Start the website:
-                <pre class="mb-0 mt-1"><code>python app.py</code></pre>
-                Then open <code>http://localhost:5000</code> in your browser. Log in to the admin area at <code>http://localhost:5000/admin/login</code> with username <strong>admin</strong> and password <strong>changeme</strong>. Press <kbd>Ctrl</kbd>+<kbd>C</kbd> in the terminal to stop the server.
-            </li>
-        </ol>
-        <p class="text-center mb-0">Unlike this demo, changes you make there are saved in the database file. To start over with fresh sample data, delete <code>sol_main/instance/solomon.db</code> and run <code>python seed.py</code> again.</p>
     </div>
 </div>
 {% endblock %}

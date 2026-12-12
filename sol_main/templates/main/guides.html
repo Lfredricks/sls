@@ -1,0 +1,42 @@
+{% extends "layout.html" %}
+{% block content_col %}col-md-12{% endblock %}
+{% block content %}
+<div class="tab-wrapper">
+    <div class="tab-body">
+        <h2 class="text-center">User Guide</h2>
+        <p class="text-center">To find someone quickly, use the search box on the <a href="{{ url_for('main.home') }}">home page</a>: choose <strong>Contractors</strong> or <strong>Vendors</strong>, type a name, trade, or keyword, optionally pick a work type, and click <strong>Search</strong>. You can also use the <a href="{{ url_for('cont.contractors') }}">Contractors</a> and <a href="{{ url_for('vend.vendors') }}">Vendors</a> tabs in the header to browse every listing and refine your search there. Click any listing to see its full details and contact information.</p>
+        <p class="text-center">To add, edit, or remove listings, click the <a href="{{ url_for('admin.login') }}">Admin Login</a> button in the top right corner and sign in with username <strong>admin</strong> and password <strong>changeme</strong>. From the dashboard you can manage all listings. Note that this is a demo, so any changes reset when the server restarts.</p>
+        <p class="text-center">Each listing can also have one or more points of contact, the specific people to reach at that business. To manage them, click <strong>Edit</strong> on a listing and scroll to the <strong>Points of Contact</strong> section, where you can add a contact with their name, phone number and email, and edit or delete existing ones. Contacts are hidden from the public, and seen only by admins, unless you tick <strong>Show this contact to the public</strong> when adding or editing them. You can also click <strong>Show</strong> or <strong>Hide</strong> next to any contact to change this at any time.</p>
+        </div>
+</div>
+<div class="tab-wrapper">
+    <div class="tab-body">
+        <h2 class="text-center">Guide to Self Hosting</h2>
+        <p class="text-center">Follow these steps to run the full version of this project, with its SQLite database, on your own computer. You will need <a href="https://www.python.org/downloads/" target="_blank" rel="noopener">Python 3.10 or newer</a> and <a href="https://git-scm.com/downloads" target="_blank" rel="noopener">Git</a> installed.</p>
+        <ol>
+            <li class="mb-2">Clone the main branch of the repository and move into it:
+                <pre class="mb-0 mt-1"><code>git clone --branch main https://github.com/Lfredricks/SLS.git
+cd SLS</code></pre>
+            </li>
+            <li class="mb-2">Create a virtual environment and activate it:
+                <pre class="mb-0 mt-1"><code>python -m venv venv
+venv\Scripts\activate        (Windows)
+source venv/bin/activate     (macOS / Linux)</code></pre>
+            </li>
+            <li class="mb-2">Install the dependencies:
+                <pre class="mb-0 mt-1"><code>pip install -r requirements.txt</code></pre>
+            </li>
+            <li class="mb-2">Move into the app folder and create the database. This builds the SQLite file at <code>sol_main/instance/solomon.db</code> and fills it with sample listings, their photos and points of contact, and the admin account:
+                <pre class="mb-0 mt-1"><code>cd sol_main
+python seed.py</code></pre>
+            </li>
+            <li class="mb-2">Start the website:
+                <pre class="mb-0 mt-1"><code>python app.py</code></pre>
+                Then open <code>http://localhost:5000</code> in your browser. Log in to the admin area at <code>http://localhost:5000/admin/login</code> with the admin username and password that step 4 printed in the terminal. Press <kbd>Ctrl</kbd>+<kbd>C</kbd> in the terminal to stop the server.
+            </li>
+        </ol>
+        <p class="text-center mb-0">Unlike this demo, changes you make there are saved in the database file. To start over with fresh sample data, delete <code>sol_main/instance/solomon.db</code> and the photos in <code>sol_main/static/profile_pics/</code>, then run <code>python seed.py</code> again.</p>
+    </div>
+</div>
+{% endblock %}
+{% block sidebar %}{% endblock %}

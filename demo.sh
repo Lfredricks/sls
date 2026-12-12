@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# demo.sh — reset to clean sample data and launch the McBride Construction demo.
+# demo.sh — reset to clean sample data and launch the SLS Construction demo.
 #
 # Resets the database, applies migrations, reseeds the sample listings + admin
 # user, then starts the dev server at http://localhost:5000.
@@ -47,7 +47,7 @@ python seed.py
 
 echo ""
 echo "=================================================="
-echo "  McBride Construction demo is starting"
+echo "  SLS Construction demo is starting"
 echo "  URL:    http://localhost:5000"
 echo "  Admin:  admin / changeme"
 echo "  Stop:   Ctrl+C"
