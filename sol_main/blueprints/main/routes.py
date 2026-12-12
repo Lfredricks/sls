@@ -18,6 +18,21 @@ def home():
                            vendor_work_types=distinct_work_types('vendor'))
 
 
+@bp.route('/about')
+def about():
+    return render_template('main/about.html', title='About')
+
+
+@bp.route('/guides')
+def guides():
+    return render_template('main/guides.html', title='Guides')
+
+
+@bp.route('/blog')
+def blog():
+    return render_template('main/blog.html', title='Blog')
+
+
 @bp.route('/search')
 def search():
     """Home-page search: send the query to the chosen directory's results page.

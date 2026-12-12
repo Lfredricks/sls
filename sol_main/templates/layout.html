@@ -6,16 +6,16 @@
     <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css" integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">
     <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='main.css') }}">
     {% if title %}
-        <title>McBride Construction - {{ title }}</title>
+        <title>SLS Construction - {{ title }}</title>
     {% else %}
-        <title>McBride Construction</title>
+        <title>SLS Construction</title>
     {% endif %}
 </head>
 <body>
     <header class="site-header">
         <nav class="navbar navbar-expand-md navbar-dark bg-steel fixed-top">
             <div class="container">
-                <a class="navbar-brand mr-4" href="/">McBride Construction</a>
+                <a class="navbar-brand mr-4" href="/">SLS Construction</a>
                 <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarToggle" aria-controls="navbarToggle" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
@@ -49,19 +49,22 @@
                 {% endfor %}
             {% endwith %}
             <div class="row">
-                <div class="col-md-8">
+                <div class="{% block content_col %}col-md-8{% endblock %}">
                     {% block content %}{% endblock %}
                 </div>
+                {# Pages can override this block with nothing to hide the sidebar (pair with content_col = col-md-12). #}
+                {% block sidebar %}
                 <div class="col-md-4">
                     <div class="content-section sidebar">
                         <h3 class="sidebar-title">Have a Question?</h3>
                         <p class="text-muted sidebar-subtitle">Contact us</p>
 						<ul class="list-group list-group-flush">
-							<li class="list-group-item list-group-item-action">info@McBride.com</li>
+							<li class="list-group-item list-group-item-action">info@SLS.com</li>
 							<li class="list-group-item list-group-item-action">(206) 555-0100</li>
 						</ul>
                     </div>
                 </div>
+                {% endblock %}
             </div>
         </main>
     </div>
