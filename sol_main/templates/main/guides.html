@@ -26,7 +26,7 @@ source venv/bin/activate     (macOS / Linux)</code></pre>
             <li class="mb-2">Install the dependencies:
                 <pre class="mb-0 mt-1"><code>pip install -r requirements.txt</code></pre>
             </li>
-            <li class="mb-2">Move into the app folder and create the database. This builds the SQLite file at <code>sol_main/instance/solomon.db</code> and fills it with sample listings and the admin account:
+            <li class="mb-2">Move into the app folder and create the database. This builds the SQLite file at <code>sol_main/instance/solomon.db</code> and fills it with sample listings, their photos and points of contact, and the admin account:
                 <pre class="mb-0 mt-1"><code>cd sol_main
 python seed.py</code></pre>
             </li>
@@ -35,7 +35,7 @@ python seed.py</code></pre>
                 Then open <code>http://localhost:5000</code> in your browser. Log in to the admin area at <code>http://localhost:5000/admin/login</code> with the admin username and password that step 4 printed in the terminal. Press <kbd>Ctrl</kbd>+<kbd>C</kbd> in the terminal to stop the server.
             </li>
         </ol>
-        <p class="text-center mb-0">Changes you make there are saved in the database file. To start over with fresh sample data, delete <code>sol_main/instance/solomon.db</code> and run <code>python seed.py</code> again.</p>
+        <p class="text-center mb-0">Changes you make there are saved in the database file. To start over with fresh sample data, delete <code>sol_main/instance/solomon.db</code> and the photos in <code>sol_main/static/profile_pics/</code>, then run <code>python seed.py</code> again.</p>
     </div>
 </div>
 {% endblock %}
