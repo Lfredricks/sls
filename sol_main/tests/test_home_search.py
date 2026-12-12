@@ -93,3 +93,16 @@ def test_contractor_work_type_filter_end_to_end(client, listings):
     body = client.get('/search?category=contractor&work_type=Electrical', follow_redirects=True).data
     assert b'Volt Co' in body
     assert b'Pipe Pros' not in body
+
+
+def test_new_work_type_added_by_admin_appears_in_filters(auth_client):
+    """A work type that didn't exist before shows up in every filter, no code change needed."""
+    assert b'Solar Installation' not in auth_client.get('/').data
+    auth_client.post('/admin/listings/new', data=dict(
+        name='Sunny Side Solar', category='contractor', work_type='Solar Installation',
+        description='Rooftop solar panels.', phone='555-0199', email='sun@example.com',
+        website=''))
+    assert b'<option value="Solar Installation"' in auth_client.get('/').data
+    assert b'<option value="Solar Installation"' in auth_client.get('/contractors').data
+    resp = auth_client.get('/contractors?work_type=Solar+Installation')
+    assert b'Sunny Side Solar' in resp.data

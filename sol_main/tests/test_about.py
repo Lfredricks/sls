@@ -2,7 +2,8 @@
 import pytest
 
 ABOUT_SECTIONS = (b'The Company Behind The Software', b'The Problem at Hand', b'The Solution',
-                  b'This Products Future', b'A Brief Overview of the Source Code')
+                  b'Improvements', b'This Products Future',
+                  b'A Brief Overview of the Source Code')
 GUIDE_SECTIONS = (b'User Guide', b'Guide to Self Hosting')
 
 
@@ -45,7 +46,7 @@ def test_does_not_publish_admin_password_or_login_link(client, path):
     assert b'href="/admin/login"' not in body
 
 
-@pytest.mark.parametrize('path,sections', [('/about', 5), ('/guides', 2)])
+@pytest.mark.parametrize('path,sections', [('/about', 6), ('/guides', 2)])
 def test_each_section_is_its_own_card(client, path, sections):
     body = client.get(path).data.decode()
     assert body.count('class="tab-wrapper"') == sections
